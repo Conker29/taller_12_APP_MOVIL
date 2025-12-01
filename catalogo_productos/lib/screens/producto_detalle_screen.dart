@@ -1,276 +1,361 @@
 import 'package:flutter/material.dart';
 import '../models/producto.dart';
 
-class ProductoDetalleScreen extends StatefulWidget {
-  final String productoId;
-  
+class ProductoDetalleScreen extends StatelessWidget {
+  final Producto producto;
+
   const ProductoDetalleScreen({
-    Key? key,
-    required this.productoId,
-  }) : super(key: key);
-
-  @override
-  State<ProductoDetalleScreen> createState() => _ProductoDetalleScreenState();
-}
-
-class _ProductoDetalleScreenState extends State<ProductoDetalleScreen> {
-  bool isFavorito = false;
+    super.key,
+    required this.producto,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // Imagen del producto con elementos superpuestos
-          SliverAppBar(
-            expandedHeight: 350.0,
-            pinned: true,
-            leading: Container(
-              margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.black),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Imagen del producto
-                  Image.network(
-                    'https://via.placeholder.com/400x400',
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey[200],
-                        child: const Icon(
-                          Icons.image_not_supported,
-                          size: 80,
-                          color: Colors.grey,
-                        ),
-                      );
-                    },
-                  ),
-                  
-                  // Badge de descuento (esquina superior izquierda)
-                  Positioned(
-                    top: 60,
-                    left: 16,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.red,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        '-20%',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // STACK: Superponer elementos sobre la imagen
+            Stack(
+              children: [
+                // Imagen del producto (contenedor grande con ícono)
+                Container(
+                  height: 350,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.blue.shade100,
+                        Colors.purple.shade100,
+                      ],
                     ),
                   ),
-                  
-                  // Botón de favorito (esquina superior derecha)
-                  Positioned(
-                    top: 60,
-                    right: 16,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: IconButton(
-                        icon: Icon(
-                          isFavorito ? Icons.favorite : Icons.favorite_border,
-                          color: isFavorito ? Colors.red : Colors.grey[700],
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            isFavorito = !isFavorito;
-                          });
-                        },
-                      ),
-                    ),
+                  child: Icon(
+                    _getIcono(producto.imagenUrl),
+                    size: 150,
+                    color: Colors.grey[700],
                   ),
-                  
-                  // Botón flotante "Agregar al carrito" (esquina inferior derecha)
-                  Positioned(
-                    bottom: 16,
-                    right: 16,
-                    child: FloatingActionButton.extended(
+                ),
+
+                // POSITIONED: Botón de volver (superior izquierda)
+                Positioned(
+                  top: 40,
+                  left: 16,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.black),
                       onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                ),
+
+                // POSITIONED: Badge de descuento (superior izquierda)
+                Positioned(
+                  top: 100,
+                  left: 16,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      '-20%',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // POSITIONED: Ícono de favorito (superior derecha)
+                Positioned(
+                  top: 40,
+                  right: 16,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.favorite_border, color: Colors.red),
+                      onPressed: () {
+                        // Acción de agregar a favoritos
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Producto agregado al carrito'),
-                            duration: Duration(seconds: 2),
+                            content: Text('Agregado a favoritos ❤️'),
+                            duration: Duration(seconds: 1),
                           ),
                         );
                       },
-                      backgroundColor: Colors.deepOrange,
-                      icon: const Icon(Icons.shopping_cart),
-                      label: const Text('Agregar'),
                     ),
                   ),
-                ],
-              ),
+                ),
+
+                // POSITIONED: Botón flotante "Agregar al carrito" (inferior derecha)
+                Positioned(
+                  bottom: 16,
+                  right: 16,
+                  child: FloatingActionButton.extended(
+                    onPressed: () {
+                      // Acción de agregar al carrito
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('${producto.nombre} agregado al carrito 🛒'),
+                          duration: const Duration(seconds: 2),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    },
+                    backgroundColor: Colors.blue,
+                    icon: const Icon(Icons.shopping_cart),
+                    label: const Text('Agregar'),
+                  ),
+                ),
+              ],
             ),
-          ),
-          
-          // Información del producto
-          SliverToBoxAdapter(
-            child: Padding(
+
+            // COLUMN: Información del producto debajo de la imagen
+            Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Nombre del producto
-                  const Text(
-                    'Reloj Inteligente Deportivo',
-                    style: TextStyle(
+                  Text(
+                    producto.nombre,
+                    style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // ROW: Precio y badge de stock
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '\$${producto.precio.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: producto.stock > 0 
+                              ? Colors.green.shade100 
+                              : Colors.red.shade100,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          producto.stock > 0 
+                              ? 'En stock (${producto.stock})' 
+                              : 'Agotado',
+                          style: TextStyle(
+                            color: producto.stock > 0 
+                                ? Colors.green.shade900 
+                                : Colors.red.shade900,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Categoría
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Categoría: ${producto.categoria}',
+                      style: TextStyle(
+                        color: Colors.blue.shade900,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Divider
+                  const Divider(thickness: 1),
+                  const SizedBox(height: 16),
+
+                  // Título de descripción
+                  const Text(
+                    'Descripción del Producto',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Descripción detallada
+                  Text(
+                    producto.descripcion,
+                    style: TextStyle(
+                      fontSize: 16,
+                      height: 1.6,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Características adicionales (ejemplo)
+                  const Text(
+                    'Características',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 12),
                   
-                  // Precio
-                  Row(
-                    children: [
-                      const Text(
-                        '\$79.99',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.deepOrange,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '\$99.99',
-                        style: TextStyle(
-                          fontSize: 18,
-                          decoration: TextDecoration.lineThrough,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                  _buildCaracteristica(Icons.verified, 'Garantía de 1 año'),
+                  _buildCaracteristica(Icons.local_shipping, 'Envío gratis'),
+                  _buildCaracteristica(Icons.payment, 'Pago seguro'),
+                  _buildCaracteristica(Icons.support_agent, 'Soporte 24/7'),
                   
-                  // Rating y reviews
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: Colors.amber, size: 20),
-                      const SizedBox(width: 4),
-                      const Text(
-                        '4.5',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '(128 reseñas)',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 24),
-                  
-                  // Descripción
-                  const Text(
-                    'Reloj Inteligente Deportivo: soporte completo para tu estilo de vida activo'
-                    'Además de las funciones básicas de un reloj inteligente, este modelo incluye todo',
-                    
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Este es un producto de alta calidad diseñado para satisfacer todas tus necesidades. '
-                    'Fabricado con materiales premium y tecnología de última generación, '
-                    'garantiza durabilidad y excelente rendimiento. '
-                    '\n\nCaracterísticas principales:\n'
-                    '• Material de alta calidad\n'
-                    '• Diseño ergonómico\n'
-                    '• Fácil de usar\n'
-                    '• Garantía de 2 años',
-                    style: TextStyle(
-                      fontSize: 16,
-                      height: 1.6,
-                      color: Colors.grey[800],
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  
+
                   // Botón de compra adicional
                   SizedBox(
                     width: double.infinity,
-                    height: 56,
+                    height: 55,
                     child: ElevatedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Procediendo a la compra...'),
-                            duration: Duration(seconds: 2),
+                      onPressed: producto.stock > 0 ? () {
+                        // Acción de comprar ahora
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Comprar ahora'),
+                            content: Text(
+                              'Procesando compra de ${producto.nombre}...\n'
+                              'Total: \$${producto.precio.toStringAsFixed(2)}'
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Cancelar'),
+                              ),
+                              ElevatedButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('¡Compra exitosa! 🎉'),
+                                      backgroundColor: Colors.green,
+                                    ),
+                                  );
+                                },
+                                child: const Text('Confirmar'),
+                              ),
+                            ],
                           ),
                         );
-                      },
+                      } : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.deepOrange,
-                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.orange,
+                        disabledBackgroundColor: Colors.grey,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        elevation: 2,
                       ),
-                      child: const Text(
-                        'Comprar Ahora',
-                        style: TextStyle(
+                      child: Text(
+                        producto.stock > 0 
+                            ? 'Comprar ahora' 
+                            : 'Producto agotado',
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Widget helper para características
+  Widget _buildCaracteristica(IconData icono, String texto) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(icono, color: Colors.blue, size: 24),
+          const SizedBox(width: 12),
+          Text(
+            texto,
+            style: const TextStyle(fontSize: 16),
           ),
         ],
       ),
     );
+  }
+
+  // Método auxiliar para obtener iconos
+  IconData _getIcono(String tipo) {
+    switch (tipo) {
+      case 'laptop':
+        return Icons.laptop;
+      case 'headphones':
+        return Icons.headphones;
+      case 'watch':
+        return Icons.watch;
+      case 'camera':
+        return Icons.camera_alt;
+      case 'keyboard':
+        return Icons.keyboard;
+      case 'mouse':
+        return Icons.mouse;
+      default:
+        return Icons.shopping_bag;
+    }
   }
 }

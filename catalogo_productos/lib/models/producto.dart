@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 class Producto {
   final String id;
   final String nombre;
@@ -5,6 +7,7 @@ class Producto {
   final double precio;
   final String imagenUrl;
   final String categoria;
+  final int stock;
 
   Producto({
     required this.id,
@@ -13,6 +16,7 @@ class Producto {
     required this.precio,
     required this.imagenUrl,
     required this.categoria,
+    this.stock = 0,
   });
 }
 
